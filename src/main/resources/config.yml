@@ -1,0 +1,161 @@
+# DragonEggSurvivor 설정
+
+game:
+  total-days: 100
+
+border:
+  overworld-size: 1000
+  nether-size: 500
+  end-size: 400
+
+portal:
+  # true로 바꾸면 요새 탐색 대신 아래 좌표를 오버월드 중심으로 사용합니다.
+  manual:
+    enabled: false
+    x: 0
+    z: 0
+  # 요새 탐색 반경(청크 단위)
+  search-radius-chunks: 300
+  # 요새 위치 주변에서 포탈 프레임을 찾을 범위(블록 단위)
+  scan-radius-blocks: 112
+  # 서버 렉 방지: 1틱에 스캔하는 청크 수
+  chunks-per-tick: 2
+
+spawn:
+  # 월드보더 가장자리에서 떨어질 거리
+  border-margin: 25
+  # 플레이어 사이 최소 거리(자리가 부족하면 자동으로 줄어듭니다)
+  min-distance: 150
+  max-attempts-per-player: 80
+
+# 주민 거래 제한 (게임 시작 전에도 항상 적용)
+trade-limit:
+  enabled: true
+  max-per-day: 20
+  include-wandering-trader: false
+
+# 엔드 게이트웨이(외곽 섬 이동) 차단
+end-gateway:
+  block: true
+
+# 시스템 채팅 메시지 숨김 (플레이어가 직접 쓴 채팅은 그대로 보입니다)
+chat:
+  hide-death-messages: true
+  hide-advancement-messages: true
+  hide-join-quit-messages: true
+
+# 폭발 피해 감소 (침대/리스폰 정박기/엔드 수정)
+explosion-damage:
+  enabled: true
+  multiplier: 0.25
+
+# 사용 금지 아이템 (항목별로 켜고 끌 수 있습니다)
+banned-items:
+  elytra: true
+  ender-pearl: true
+  shulker-box: true
+  ender-chest: true
+  shield: true
+  totem: true
+
+# 황금사과 재생 효과 시간
+golden-apple:
+  enabled: true
+  regeneration-seconds: 2
+  # true로 바꾸면 마법이 부여된 황금사과도 같은 시간으로 줄입니다.
+  apply-to-enchanted: false
+
+# 포션 휴대 제한 (칸 수 기준)
+potion-limit:
+  enabled: true
+  max-slots: 2
+
+# 추가 조합법
+recipes:
+  netherite-template:
+    enabled: true
+    # 바닐라 복제법의 "형판" 자리에 들어갈 재료
+    center-material: NETHERITE_INGOT
+    result-amount: 2
+
+# 드래곤 알 보유자의 차원 이동 제한
+dimension-lock:
+  enabled: true
+
+# 드래곤 알 보유자의 발자국
+footprints:
+  enabled: true
+  # 이 거리(블록)를 걸을 때마다 발자국 하나가 남습니다.
+  step-distance: 1.2
+  # 발자국이 유지되는 마인크래프트 일수
+  lifetime-days: 5
+  # 저장하는 발자국 최대 개수 (넘으면 오래된 것부터 삭제)
+  max-total: 20000
+  # 이 시간(틱) 동안은 오버월드 발자국이 보이지 않습니다. (13000~23000 = 밤)
+  night-start: 13000
+  night-end: 23000
+  render:
+    # 리소스팩(발자국 이미지)이 준비된 뒤에 true로 바꾸세요.
+    enabled: true
+    item-model: "dragoneggsurvivor:footprint"
+    scale: 0.5
+
+# 드래곤 알 보유자의 엔더맨 관련 효과 (파티클만 사용)
+enderman-effects:
+  enabled: true
+  active:
+    - particles
+  particles:
+    count: 40
+    spread: 0.5
+    # true로 바꾸면 보유자 본인에게도 파티클이 보입니다.
+    visible-to-holder: false
+
+# 제단 (드래곤 알 보유자 사망 시)
+altar:
+  # 제단 자리를 찾을 때 사망 위치에서 탐색할 최대 거리(블록)
+  search-radius: 8
+  beam:
+    # 보라색 빛이 유지되는 시간(현실 분)
+    minutes: 100
+    # true: 서버가 꺼져 있던 시간도 빛 시간에 포함 / false: 서버가 켜져 있는 시간만 셉니다.
+    count-offline-time: false
+
+# 100일 승리 이벤트
+victory:
+  # 승리자 주변으로 모일 때 흩어지는 반경(블록)
+  teleport-radius: 6
+  # 모든 도전자가 쓰러지면 이벤트를 자동으로 끝냅니다.
+  auto-end: true
+  dragon:
+    # 1틱(0.05초)에 이동하는 블록 수 (0.8 = 초당 약 16블록)
+    speed: 0.8
+    sprint-multiplier: 2.0
+    # 좌석(승리자)이 드래곤 중심보다 얼마나 위에 있는지
+    rider-offset: 2.0
+    # 드래곤 모델이 바라보는 방향 보정(보통 180)
+    yaw-offset: 180
+    # 드래곤에 닿으면 피해를 입는 거리 / 피해량 / 간격(틱)
+    hit-radius: 7.0
+    hit-damage: 8.0
+    hit-cooldown-ticks: 10
+    destroy:
+      enabled: true
+      radius: 6
+      max-blocks-per-run: 200
+      interval-ticks: 2
+
+# 좌표 숨김 (F3 디버그 화면의 좌표를 숨깁니다)
+hide-coordinates:
+  enabled: true
+  # true로 바꾸면 위치 막대(다른 플레이어 방향 표시)도 끕니다. 기본은 건드리지 않습니다.
+  disable-locator-bar: false
+  # 일반 플레이어가 쓸 수 없는 좌표 확인 명령어 (관리자는 사용 가능)
+  blocked-commands:
+    - locate
+    - locatebiome
+    - getpos
+    - coords
+    - whereami
+    - pos
+    - position

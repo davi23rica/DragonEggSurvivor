@@ -1,0 +1,16 @@
+# Gradle
+.gradle/
+build/
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# 테스트 서버 실행 폴더, 로그
+run/
+*.log
+
+# 운영체제
+.DS_Store
+Thumbs.db
