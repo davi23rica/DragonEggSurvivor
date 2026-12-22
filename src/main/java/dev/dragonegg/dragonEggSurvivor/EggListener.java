@@ -2,6 +2,8 @@ package dev.dragonegg.dragonEggSurvivor;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Allay;
@@ -43,7 +45,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Iterator;
 
 /**
- * 드래곤 알의 "아이템화"와 "보관"을 막고, 우클릭 즉시 획득을 처리합니다.
+ * 드래곤 알의 "아이템화"와 "보관"을 막고, 우클릭 획득/설치를 처리합니다.
  */
 public final class EggListener implements Listener {
 
@@ -174,12 +176,42 @@ public final class EggListener implements Listener {
     // 알 아이템: 설치 / 버리기 / 줍기
     // ---------------------------------------------------------------
 
+    /** 설치 가능 여부 검사: 보유자의 진짜 알만, 단단한 블록 위에만 놓을 수 있습니다. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
-        if (eggs.isAnyEgg(event.getItemInHand())) {
-            event.setCancelled(true);
-            tell(event.getPlayer(), "드래곤 알은 설치할 수 없습니다.");
+        if (!eggs.isAnyEgg(event.getItemInHand())) {
+            return;
         }
+        Player player = event.getPlayer();
+        if (!eggs.isHolder(player) || !eggs.isTrueEgg(event.getItemInHand())) {
+            event.setCancelled(true);
+            tell(player, "이 드래곤 알은 설치할 수 없습니다.");
+            return;
+        }
+        // 알은 중력 블록이라 받침이 없으면 떨어지므로 막습니다.
+        if (!event.getBlockPlaced().getRelative(0, -1, 0).getType().isSolid()) {
+            event.setCancelled(true);
+            tell(player, "드래곤 알은 단단한 블록 위에만 설치할 수 있습니다.");
+        }
+    }
+
+    /** 다른 플러그인까지 모두 허용한 설치만 기록합니다. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlaced(BlockPlaceEvent event) {
+        if (!event.canBuild() || !eggs.isTrueEgg(event.getItemInHand())) {
+            return;
+        }
+        Player player = event.getPlayer();
+        // 위치 기록 + 보유 해제 후, 일반 알 블록 상태로 바꿉니다.
+        eggs.placeOnAltar(event.getBlockPlaced());
+        eggs.convertAltarToPlainBlock();
+        // 크리에이티브는 아이템이 줄지 않으므로 직접 비웁니다.
+        if (player.getGameMode() == GameMode.CREATIVE) {
+            EquipmentSlot hand = event.getHand();
+            Bukkit.getScheduler().runTask(plugin, () -> player.getInventory().setItem(hand, null));
+        }
+        plugin.getLogger().info(player.getName() + " 님이 드래곤 알을 설치했습니다: " + eggs.describeBlockLocation());
+        player.sendMessage(Component.text("드래곤 알을 설치했습니다. 우클릭하면 다시 획득합니다.", NamedTextColor.LIGHT_PURPLE));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

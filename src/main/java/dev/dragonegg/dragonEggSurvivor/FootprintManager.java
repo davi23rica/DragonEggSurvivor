@@ -34,6 +34,7 @@ import java.util.Map;
 
 /**
  * 드래곤 알 보유자의 발자국 시스템.
+ *  - 걷기, 점프, 낙하, 비행, 수영, 탑승, 파묻힌 상태 모두 기록합니다.
  *  - 기록/유지/삭제/밤 숨김/저장은 항상 동작합니다.
  *  - 화면 표시(ItemDisplay)는 config의 footprints.render.enabled 가 true일 때만 합니다. (리소스팩 필요)
  */
@@ -239,11 +240,6 @@ public final class FootprintManager implements Listener {
             lastLocation = null;
             return;
         }
-        // 땅 위를 걷는 경우에만 기록합니다.
-        if (!holder.isOnGround() || holder.isFlying() || holder.isInWater()
-                || holder.isSwimming() || holder.isGliding() || holder.isInsideVehicle()) {
-            return;
-        }
 
         Location current = holder.getLocation();
         if (lastLocation == null || lastLocation.getWorld() != current.getWorld()) {
@@ -252,21 +248,20 @@ public final class FootprintManager implements Listener {
         }
 
         double dx = current.getX() - lastLocation.getX();
+        double dy = current.getY() - lastLocation.getY();
         double dz = current.getZ() - lastLocation.getZ();
-        double distance = Math.sqrt(dx * dx + dz * dz);
+        // 위아래 이동(점프, 낙하, 잠수)도 거리에 포함합니다.
+        double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (distance < cfgDouble("footprints.step-distance", 1.2)) {
             return;
         }
 
-        Block below = current.clone().subtract(0, 0.2, 0).getBlock();
-        if (!below.getType().isSolid() || below.isLiquid()) {
-            lastLocation = current.clone();
-            return;
-        }
-
-        double nx = dx / distance;
-        double nz = dz / distance;
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        // 수직으로만 움직였다면 바라보는 방향을 사용합니다.
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        float yaw = flat < 0.1 ? current.getYaw() : (float) Math.toDegrees(Math.atan2(-dx, dz));
+        double radians = Math.toRadians(yaw);
+        double nx = -Math.sin(radians);
+        double nz = Math.cos(radians);
         double side = leftFoot ? 1.0 : -1.0;
         leftFoot = !leftFoot;
         double offset = 0.18;
@@ -274,6 +269,15 @@ public final class FootprintManager implements Listener {
         double px = current.getX() + (-nz) * side * offset;
         double pz = current.getZ() + nx * side * offset;
         double py = current.getY() + 0.02;
+
+        // 눈, 영혼 모래 등에 발이 살짝 파묻히면 블록 윗면에 표시합니다.
+        Block feet = current.getBlock();
+        if (!feet.isPassable() || feet.getType() == Material.SNOW) {
+            double top = feet.getBoundingBox().getMaxY();
+            if (top > current.getY()) {
+                py = top + 0.02;
+            }
+        }
 
         Footprint fp = new Footprint(current.getWorld().getName(), px, py, pz, yaw, clockNow());
         add(fp);
